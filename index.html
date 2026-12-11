@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="SylGor — .syl dosyalarını HTML5 sayfasına dönüştüren görüntüleme motoru. Canlı playground.">
+<meta name="theme-color" content="#7c3aed">
+<title>SylGor — .syl → HTML5 Görüntüleme Motoru</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0d0714;--bg2:#140a1e;--bg3:#1c1028;--fg:#ede9f6;--muted:#9d8fbb;--acc:#a855f7;--acc2:#ec4899;--ok:#22c55e;--err:#ef4444;--border:#2a1f3d}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.7}
+code,pre{font-family:'Cascadia Code',Consolas,monospace}
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+section{padding:68px 0}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:12px;font-weight:700}
+.accent{color:var(--acc)}.sub{color:var(--muted);max-width:700px;margin-bottom:32px}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(13,7,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:62px;max-width:1100px;margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;text-decoration:none;color:var(--fg)}
+.brand-ic{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:1rem}
+nav a{color:var(--muted);text-decoration:none;font-size:.92rem;margin-left:22px}
+nav a:hover{color:var(--acc)}
+@media(max-width:820px){nav{display:none}}
+.langwrap{position:relative}
+.langbtn{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);padding:7px 12px;border-radius:9px;cursor:pointer;font-size:.92rem}
+.langmenu{position:absolute;right:0;top:calc(100%+6px);background:var(--bg2);border:1px solid var(--border);border-radius:11px;min-width:170px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.55);display:none;z-index:200}
+.langmenu.open{display:block}
+.langmenu button{display:flex;align-items:center;gap:9px;width:100%;padding:10px 14px;background:none;border:none;color:var(--fg);cursor:pointer;font-size:.92rem;text-align:left}
+.langmenu button:hover{background:var(--bg3)}
+.langmenu button.sel{background:rgba(168,85,247,.12);color:var(--acc)}
+.hero{padding:96px 0 72px;background:radial-gradient(600px 300px at 20% 30%,rgba(168,85,247,.1),transparent)}
+.hero h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;line-height:1.15;margin-bottom:16px}
+.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.08rem;color:var(--muted);margin-bottom:24px;max-width:560px}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:11px;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;border:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.btn-ghost{background:transparent;color:var(--fg);border:1px solid var(--border)}
+.playground{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:14px;overflow:hidden;border:1px solid var(--border);min-height:420px}
+@media(max-width:860px){.playground{grid-template-columns:1fr}}
+.pg-editor{display:flex;flex-direction:column;background:var(--bg2)}
+.pg-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.pg-title{font-weight:700;font-size:.9rem}
+.run-btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.88rem}
+#sylGorSrc{flex:1;background:var(--bg);border:none;color:var(--fg);padding:16px;font-family:monospace;font-size:.88rem;line-height:1.75;resize:none;min-height:300px;outline:none;border-right:1px solid var(--border)}
+.pg-preview{background:#1a1a1a;display:flex;flex-direction:column}
+.pg-preview .pg-head{background:#111}
+#sylGorPreview{flex:1;border:none;width:100%;min-height:300px;background:#1a1a1a}
+.ex-chips{display:flex;gap:7px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border);background:var(--bg3)}
+.ex-chip{background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:8px;font-size:.78rem;cursor:pointer}
+.ex-chip:hover{border-color:var(--acc);color:var(--acc)}
+.cmd-table{width:100%;border-collapse:collapse}
+.cmd-table th{background:var(--bg3);padding:9px 14px;text-align:left;border-bottom:2px solid var(--border);font-size:.8rem;color:var(--muted)}
+.cmd-table td{padding:9px 14px;border-bottom:1px solid var(--border);font-size:.88rem}
+.cmd-table tr:last-child td{border-bottom:none}
+.cmd-name{color:var(--acc);font-family:monospace;font-weight:700}
+.share-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:7px}
+.share-item{display:flex;align-items:center;justify-content:center;height:48px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;transition:all .15s;text-decoration:none}
+.share-item:hover{border-color:var(--acc);transform:translateY(-2px)}
+.share-item svg{width:21px;height:21px;fill:var(--muted)}.share-item:hover svg{fill:var(--acc)}
+footer{border-top:1px solid var(--border);padding:44px 0 32px;background:var(--bg2)}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;margin-bottom:28px}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr}}
+.foot-col h4{font-size:.9rem;margin-bottom:11px}
+.foot-col a{display:block;color:var(--muted);text-decoration:none;font-size:.86rem;padding:3px 0}
+.foot-col a:hover{color:var(--acc)}
+.devline{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding-top:22px;border-top:1px solid var(--border);font-size:.86rem;color:var(--muted)}
+.devline a{color:var(--muted);text-decoration:none}.devline a:hover{color:var(--acc)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:7px;font-size:.77rem;border:1px solid var(--border)}
+.badge.gh{background:#000;color:#fff}.badge.li{background:#0077B5;color:#fff}.badge.x{background:#000;color:#fff}
+.lang-content{display:none}.lang-content.active{display:block}[dir="rtl"]{text-align:right}
+@media(max-width:600px){section{padding:48px 0}.hero{padding:64px 0 52px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="https://mustafa-soylu-full-stack-developer.github.io/sylgor/"><span class="brand-ic">🎨</span> SylGor</a>
+    <nav><a href="#playground">Playground</a><a href="#komutlar">Komutlar</a></nav>
+    <div class="langwrap">
+      <button class="langbtn" id="langbtn"><span id="curflag">🇹🇷</span> <span id="cur">Türkçe</span> ▾</button>
+      <div class="langmenu" id="langmenu">
+        <button data-lang-set="tr">🇹🇷 Türkçe</button><button data-lang-set="en">🇬🇧 English</button>
+        <button data-lang-set="de">🇩🇪 Deutsch</button><button data-lang-set="fr">🇫🇷 Français</button>
+        <button data-lang-set="ar">🇸🇦 العربية</button><button data-lang-set="ja">🇯🇵 日本語</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="lang-content active" data-lang-id="tr">
+      <h1>.syl → <span class="grad">HTML5</span> Görüntüleme</h1>
+      <p class="lead">SylGor, Türkçe görsel komutlarla yazılan .syl kodlarını doğrudan HTML5 sayfasına dönüştürür. BASLIK, YAZI, KUTU, DAIRE, DUGME — anında önizleme.</p>
+    </div>
+    <div class="lang-content" data-lang-id="en">
+      <h1>.syl → <span class="grad">HTML5</span> Renderer</h1>
+      <p class="lead">SylGor converts .syl code written with Turkish visual commands directly to HTML5 pages. BASLIK, YAZI, KUTU, DAIRE, DUGME — instant preview.</p>
+    </div>
+    <div class="lang-content" data-lang-id="de">
+      <h1>.syl → <span class="grad">HTML5</span> Renderer</h1>
+      <p class="lead">SylGor wandelt .syl-Code mit türkischen visuellen Befehlen direkt in HTML5-Seiten um.</p>
+    </div>
+    <div class="lang-content" data-lang-id="fr">
+      <h1>.syl → <span class="grad">HTML5</span> Rendu</h1>
+      <p class="lead">SylGor convertit le code .syl avec des commandes visuelles turques directement en pages HTML5.</p>
+    </div>
+    <div class="lang-content" data-lang-id="ar" dir="rtl">
+      <h1>.syl → <span class="grad">HTML5</span> العرض</h1>
+      <p class="lead">يحوّل SylGor كود .syl بأوامر بصرية تركية مباشرة إلى صفحات HTML5.</p>
+    </div>
+    <div class="lang-content" data-lang-id="ja">
+      <h1>.syl → <span class="grad">HTML5</span> レンダリング</h1>
+      <p class="lead">SylGorはトルコ語の視覚コマンドで書かれた.sylコードをHTML5ページに変換します。</p>
+    </div>
+    <div class="btnrow" style="margin-top:20px">
+      <a class="btn btn-primary" href="#playground">🎨 Playground</a>
+      <a class="btn btn-ghost" href="https://github.com/mustafa-soylu-full-stack-developer/sylgor" target="_blank" rel="noopener">⌨ GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section id="playground" style="background:var(--bg2)">
+  <div class="container">
+    <h2>🎨 <span class="accent">Canlı Playground</span></h2>
+    <div class="lang-content active" data-lang-id="tr"><p class="sub">Sol tarafta .syl kodu yazın, Render'a basın — sağda anında HTML5 çıktısı görünür.</p></div>
+    <div class="lang-content" data-lang-id="en"><p class="sub">Write .syl code on the left, press Render — HTML5 output appears instantly on the right.</p></div>
+    <div class="lang-content" data-lang-id="de"><p class="sub">Schreiben Sie .syl-Code links, drücken Sie Render — HTML5-Ausgabe erscheint sofort rechts.</p></div>
+    <div class="lang-content" data-lang-id="fr"><p class="sub">Écrivez du code .syl à gauche, appuyez sur Rendu — la sortie HTML5 apparaît instantanément à droite.</p></div>
+    <div class="lang-content" data-lang-id="ar" dir="rtl"><p class="sub">اكتب كود .syl على اليسار، اضغط تصيير — تظهر مخرجات HTML5 فوراً على اليمين.</p></div>
+    <div class="lang-content" data-lang-id="ja"><p class="sub">左側に.sylコードを書き、レンダリングを押すと右側にHTML5が即座に表示されます。</p></div>
+
+    <div class="playground">
+      <div class="pg-editor">
+        <div class="pg-head">
+          <span class="pg-title">📝 .syl kodu</span>
+          <button class="run-btn" onclick="renderSyl()">▶ Render</button>
+        </div>
+        <textarea id="sylGorSrc" spellcheck="false"># SylGor örnek
+PALET karanlık
+BASLIK "Merhaba SylGor!"
+BOLUM "Hakkında"
+YAZI "Bu sayfa .syl kodu ile oluşturuldu."
+YAZI "SylGor, Türkçe görsel komutları HTML5'e dönüştürür."
+BOLUM "Görsel Öğeler"
+KUTU 300 60 #a855f7
+KUTU 200 40 #0ea5e9
+DAIRE 80 #22c55e
+BOLUM "Eylem"
+DUGME "Devam Et"
+DUGME "Kaydet"</textarea>
+        <div class="ex-chips">
+          <button class="ex-chip" onclick="loadEx(1)">📄 Temel</button>
+          <button class="ex-chip" onclick="loadEx(2)">🌐 Çok Dil</button>
+          <button class="ex-chip" onclick="loadEx(3)">🎨 Renkler</button>
+          <button class="ex-chip" onclick="loadEx(4)">📋 Form</button>
+        </div>
+      </div>
+      <div class="pg-preview">
+        <div class="pg-head" style="background:var(--bg3)">
+          <span class="pg-title" style="color:var(--muted)">🖥 HTML5 Önizleme</span>
+          <button onclick="downloadHTML()" style="background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:7px 13px;border-radius:7px;cursor:pointer;font-size:.78rem">⬇ İndir</button>
+        </div>
+        <iframe id="sylGorPreview" sandbox="allow-scripts allow-same-origin"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="komutlar">
+  <div class="container">
+    <h2>📋 <span class="accent">Komut Referansı</span></h2>
+    <table class="cmd-table">
+      <thead><tr><th>Komut</th><th>Sözdizimi</th><th>Açıklama</th></tr></thead>
+      <tbody>
+        <tr><td class="cmd-name">BASLIK</td><td><code>BASLIK "metin"</code></td><td>Ana sayfa başlığı (h1)</td></tr>
+        <tr><td class="cmd-name">BOLUM</td><td><code>BOLUM "metin"</code></td><td>Bölüm başlığı (h2), sol çizgi ile</td></tr>
+        <tr><td class="cmd-name">YAZI</td><td><code>YAZI "metin"</code></td><td>Paragraf metni</td></tr>
+        <tr><td class="cmd-name">KUTU</td><td><code>KUTU genislik yukseklik #renk</code></td><td>Renkli dikdörtgen kutu</td></tr>
+        <tr><td class="cmd-name">DAIRE</td><td><code>DAIRE caplari #renk</code></td><td>Renkli daire</td></tr>
+        <tr><td class="cmd-name">DUGME</td><td><code>DUGME "etiket"</code></td><td>Tıklanabilir buton</td></tr>
+        <tr><td class="cmd-name">PALET</td><td><code>PALET karanlık|aydınlık|okyanus|orman</code></td><td>Renk paleti değiştirir</td></tr>
+        <tr><td class="cmd-name"># yorum</td><td><code># açıklama</code></td><td>Yorum satırı (işlenmez)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="paylas" style="background:var(--bg2)">
+  <div class="container">
+    <h2><span class="accent">Paylaş</span> / Share</h2>
+    <div class="share-grid" id="sharegrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h4>SylGor</h4>
+        <p style="color:var(--muted);font-size:.86rem;line-height:1.8;margin-bottom:12px">Mustafa SOYLU tarafından insanlık adına ücretsiz. MIT lisansı.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="badge gh" href="https://github.com/mustafa-soylu-full-stack-developer" target="_blank" rel="noopener">⌨ GitHub</a>
+          <a class="badge li" href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">in LinkedIn</a>
+          <a class="badge x" href="https://x.com/mustafasoylu" target="_blank" rel="noopener">𝕏 X</a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h4>Ekosistem</h4>
+        <a href="https://mustafa-soylu-full-stack-developer.github.io/syl/" target="_blank" rel="noopener">SYL Dili</a>
+        <a href="https://mustafa-soylu-full-stack-developer.github.io/syloz/" target="_blank" rel="noopener">SylOz</a>
+        <a href="https://mustafa-soylu-full-stack-developer.github.io/sylsir/" target="_blank" rel="noopener">SylSir</a>
+      </div>
+      <div class="foot-col">
+        <h4>Kaynak</h4>
+        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylgor" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/mustafa-soylu-full-stack-developer/sylgor/issues/new?template=suggestion.md" target="_blank" rel="noopener">💡 Öneri</a>
+      </div>
+    </div>
+    <div class="devline">
+      <span>Geliştirici: <a href="https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/" target="_blank" rel="noopener">Mustafa SOYLU</a></span>
+      <span>·</span><a href="https://github.com/mustafa-soylu-full-stack-developer/sylgor" target="_blank" rel="noopener">⭐ Star</a>
+      <span>·</span><a href="https://github.com/mustafa-soylu-full-stack-developer/sylgor/issues/new?template=suggestion.md" target="_blank" rel="noopener">💬 Suggest</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+var LANG={tr:{flag:'🇹🇷',name:'Türkçe'},en:{flag:'🇬🇧',name:'English'},de:{flag:'🇩🇪',name:'Deutsch'},fr:{flag:'🇫🇷',name:'Français'},ar:{flag:'🇸🇦',name:'العربية'},ja:{flag:'🇯🇵',name:'日本語'}};
+function applyLang(code){var d=LANG[code]||LANG.en;document.documentElement.lang=code;document.documentElement.dir=(code==='ar')?'rtl':'ltr';document.querySelectorAll('.lang-content').forEach(function(el){el.classList.toggle('active',el.getAttribute('data-lang-id')===code);});document.getElementById('curflag').textContent=d.flag;document.getElementById('cur').textContent=d.name;document.querySelectorAll('#langmenu button').forEach(function(b){b.classList.toggle('sel',b.getAttribute('data-lang-set')===code);});localStorage.setItem('sylgorlang',code);}
+document.getElementById('langbtn').addEventListener('click',function(e){e.stopPropagation();document.getElementById('langmenu').classList.toggle('open');});
+document.addEventListener('click',function(){document.getElementById('langmenu').classList.remove('open');});
+document.querySelectorAll('#langmenu button').forEach(function(b){b.addEventListener('click',function(){applyLang(b.getAttribute('data-lang-set'));document.getElementById('langmenu').classList.remove('open');});});
+(function(){var s=localStorage.getItem('sylgorlang');if(s&&LANG[s]){applyLang(s);return;}var bl=(navigator.language||'').slice(0,2);applyLang(LANG[bl]?bl:'en');})();
+
+/* SylGor JS Interpreter */
+var PALETLER={
+  'karanlık':{bg:'#1a1a2e',fg:'#e0e0e0',acc:'#0f3460',title:'#e94560'},
+  'aydınlık':{bg:'#ffffff',fg:'#1a1a1a',acc:'#2563eb',title:'#1d4ed8'},
+  'okyanus':{bg:'#0a192f',fg:'#ccd6f6',acc:'#64ffda',title:'#64ffda'},
+  'orman':{bg:'#1a2e1a',fg:'#d4edda',acc:'#28a745',title:'#7ec850'}
+};
+
+function sylGorRender(src){
+  var palet=PALETLER['karanlık'];
+  var html='';
+  var lines=src.split('\n');
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i].trim();
+    if(!line||line.startsWith('#')) continue;
+    var m=line.match(/^([A-ZÜĞIİŞÖÇÂ_]+)\s*(.*)/);
+    if(!m) continue;
+    var cmd=m[1], arg=(m[2]||'').replace(/^["']|["']$/g,'');
+    if(cmd==='BASLIK'){html+='<h1 style="color:'+palet.title+';font-size:2rem;font-weight:800;margin-bottom:16px">'+esc(arg)+'</h1>\n';}
+    else if(cmd==='BOLUM'){html+='<h2 style="color:'+palet.acc+';border-left:4px solid '+palet.acc+';padding-left:12px;margin:20px 0 12px;font-size:1.3rem">'+esc(arg)+'</h2>\n';}
+    else if(cmd==='YAZI'){html+='<p style="margin-bottom:12px;max-width:720px">'+esc(arg)+'</p>\n';}
+    else if(cmd==='DUGME'){html+='<button style="background:'+palet.acc+';color:'+palet.bg+';border:none;padding:10px 22px;border-radius:8px;cursor:pointer;font-weight:600;font-size:1rem;margin:8px 4px 8px 0">'+esc(arg)+'</button>\n';}
+    else if(cmd==='KUTU'){
+      var parts=(m[2]||'').split(/\s+/);
+      var w=parts[0]||'200',h=parts[1]||'80',clr=parts[2]||palet.acc;
+      html+='<div style="width:'+w+'px;height:'+h+'px;background:'+clr+';border-radius:8px;margin:12px 0;display:inline-block"></div>\n';
+    }
+    else if(cmd==='DAIRE'){
+      var parts2=(m[2]||'').split(/\s+/);
+      var r=parts2[0]||'60',clr2=parts2[1]||palet.acc;
+      html+='<div style="width:'+r+'px;height:'+r+'px;background:'+clr2+';border-radius:50%;margin:12px 0;display:inline-block"></div>\n';
+    }
+    else if(cmd==='PALET'){if(PALETLER[arg]) palet=PALETLER[arg];}
+  }
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:24px;font-family:Segoe UI,system-ui,sans-serif;background:'+palet.bg+';color:'+palet.fg+';line-height:1.7}</style></head><body>'+html+'</body></html>';
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderSyl(){
+  var src=document.getElementById('sylGorSrc').value;
+  var html=sylGorRender(src);
+  var fr=document.getElementById('sylGorPreview');
+  fr.srcdoc=html;
+}
+document.getElementById('sylGorSrc').addEventListener('input',renderSyl);
+renderSyl();
+
+function downloadHTML(){
+  var src=document.getElementById('sylGorSrc').value;
+  var html=sylGorRender(src);
+  var a=document.createElement('a');
+  a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);
+  a.download='sylgor-cikti.html';
+  a.click();
+}
+
+var EXAMPLES=[null,
+  '# Temel ornek\nPALET karanlık\nBASLIK "Merhaba Dunya"\nYAZI "Bu bir SylGor ornegi."\nDUGME "Tikla"',
+  '# Cok dil ornegi\nPALET okyanus\nBASLIK "Hello World / Merhaba Dunya"\nBOLUM "Turkce"\nYAZI "Turkce icerik buraya."\nBOLUM "English"\nYAZI "English content goes here."',
+  '# Renk ornegi\nPALET orman\nBASLIK "Renkler"\nKUTU 300 60 #22c55e\nKUTU 200 40 #0ea5e9\nKUTU 150 40 #f59e0b\nKUTU 100 40 #ef4444\nDARIE 80 #a855f7',
+  '# Form ornegi\nPALET aydınlık\nBASLIK "Kayit Formu"\nBOLUM "Bilgiler"\nYAZI "Lutfen bilgilerinizi girin."\nDUGME "Kaydet"\nDUGME "Iptal"'
+];
+function loadEx(n){document.getElementById('sylGorSrc').value=EXAMPLES[n];renderSyl();}
+
+(function(){
+var U=encodeURIComponent('https://mustafa-soylu-full-stack-developer.github.io/sylgor/');
+var T=encodeURIComponent('SylGor — .syl to HTML5 Renderer');
+var P={wa:{n:'WhatsApp',u:'https://wa.me/?text='+T+'%20'+U},tg:{n:'Telegram',u:'https://t.me/share/url?url='+U},x:{n:'X',u:'https://twitter.com/intent/tweet?text='+T+'&url='+U},li:{n:'LinkedIn',u:'https://www.linkedin.com/sharing/share-offsite/?url='+U},em:{n:'Email',u:'mailto:?subject='+T+'&body='+U}};
+var SVGS={wa:'M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm4.5 13.7c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.5.8-.7.9-.1.2-.3.2-.5.1-1.5-.7-2.7-1.9-3.3-3.3-.1-.2 0-.4.1-.5.2-.2.4-.5.6-.8.1-.2.1-.3 0-.5-.1-.1-.7-1.3-.8-1.6-.2-.5-.5-.4-.7-.4h-.5c-.2 0-.5.1-.7.3-.8.8-1.2 1.7-1 2.8.3 1.7 1.5 3.3 2.8 4.4 1.4 1.2 3 1.9 4.7 1.8 1.1 0 2.1-.6 2.6-1.5.2-.4.2-.9.1-1.3 0-.1-.1-.2-.3-.3z',tg:'M21.9 4.6c.3-1.1-.9-2-1.9-1.6L2.7 9.7c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.4c.4 1.1 1.9 1.4 2.6.5l2.4-2.8 4.5 3.3c1 .7 2.4.2 2.7-1L21.9 4.6z',x:'M18.9 2H22l-7.1 8.1L23 22h-6.8l-5.3-6.9L4.7 22H1.6l7.6-8.7L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.7L7.4 3.8H5.6L17.7 20z',li:'M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5z',em:'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z'};
+var grid=document.getElementById('sharegrid');
+for(var k in P){var a=document.createElement('a');a.href=P[k].u;a.target='_blank';a.rel='noopener';a.className='share-item';a.title=P[k].n;var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');var path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',SVGS[k]);svg.appendChild(path);a.appendChild(svg);grid.appendChild(a);}
+})();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
