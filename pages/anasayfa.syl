@@ -1,0 +1,50 @@
+SITE_ADI SylGor — .syl → HTML5
+TEMA gor
+ICON 🎨
+DILLER tr, en
+REPO_URL https://github.com/mustafa-soylu-full-stack-developer/sylgor
+
+NAV_ITEM Playground | #playground
+NAV_ITEM Komutlar | #komutlar
+NAV_ITEM Örnekler | #ornekler
+
+BOLUM_BASI hero
+BASLIK .syl Kaynak Kodundan HTML5 Üret
+
+LANG_BASLA tr
+METIN SylGor, Türkçe görsel komutlarla yazılmış .syl dosyalarını doğrudan HTML5 sayfasına dönüştürür. Bu sayfanın kendisi de bir .syl dosyasından üretildi.
+LANG_BITIS
+
+LANG_BASLA en
+METIN SylGor converts .syl files written with Turkish visual commands directly to HTML5 pages. This page itself was generated from a .syl file.
+LANG_BITIS
+
+BILGI Bu sayfanın kaynak kodu: pages/anasayfa.syl — GitHub'da görüntüleyebilirsiniz.
+
+DUGME 🎨 Playground | #playground | primary
+DUGME ⌨ GitHub | https://github.com/mustafa-soylu-full-stack-developer/sylgor | ghost
+
+BOLUM_SONU
+
+BOLUM_BASI komutlar
+ALT_BASLIK Komut Referansı
+
+TABLO Komut | Sözdizimi | Açıklama
+SATIR BASLIK | BASLIK "metin" | Ana sayfa başlığı
+SATIR ALT_BASLIK | ALT_BASLIK "metin" | Bölüm başlığı
+SATIR BOLUM | BOLUM "metin" | Alt başlık (vurgulu)
+SATIR METIN | METIN "metin" | Paragraf
+SATIR KOD | KOD kod | Kod bloğu
+SATIR KART | KART başlık | açıklama | icon | Kart bileşeni
+SATIR TABLO | TABLO Başlık1 | Başlık2 | Tablo başlığı
+SATIR SATIR | SATIR değer1 | değer2 | Tablo satırı
+SATIR DUGME | DUGME metin | link | stil | Buton
+SATIR PAYLAS | PAYLAS url | Paylaşım grid
+SATIR PWA_YUKLE | PWA_YUKLE başlık | PWA kurulum kutusu
+SATIR DEG | DEG ISIM = değer | Değişken tanımla
+SATIR NAV_ITEM | NAV_ITEM metin | link | Navigasyon bağlantısı
+
+BOLUM_SONU
+
+PAYLAS https://mustafa-soylu-full-stack-developer.github.io/sylgor/
+FOOTER
