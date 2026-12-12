@@ -1,45 +1,104 @@
-# 🎨 SylGor — .syl → HTML5 Görüntüleme Motoru
+# SylGor — .syl to HTML5 Renderer
 
-[![License](https://img.shields.io/badge/license-MIT-green)](#{})
-[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](#{})
+> Convert .syl source files directly to HTML5 pages with Turkish visual commands
 
-> **[🌐 Canlı Site](https://mustafa-soylu-full-stack-developer.github.io/sylgor/)** · [GitHub](https://github.com/mustafa-soylu-full-stack-developer/sylgor)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://python.org)
+[![SYL](https://img.shields.io/badge/language-SYL-cyan.svg)](https://github.com/mustafa-soylu-full-stack-developer/syl)
+[![Live](https://img.shields.io/badge/live-GitHub%20Pages-green.svg)](https://mustafa-soylu-full-stack-developer.github.io/sylgor/)
 
-## Türkçe
-
-SylGor, `.syl` kaynak kodlarını doğrudan HTML5 sayfasına dönüştüren görüntüleme motorudur.
-`BASLIK`, `YAZI`, `KUTU`, `DAIRE`, `DUGME` gibi Türkçe görsel komutlarla profesyonel sayfalar oluşturun.
-
-### Desteklenen Komutlar
-| Komut | Açıklama |
-|-------|----------|
-| `BASLIK "metin"` | Büyük başlık |
-| `BOLUM "metin"` | Bölüm başlığı |
-| `YAZI "metin"` | Paragraf metni |
-| `KUTU 200 100 #renk` | Renkli dikdörtgen |
-| `DAIRE 60 #renk` | Daire |
-| `DUGME "etiket"` | Tıklanabilir buton |
-| `PALET karanlık\|aydınlık\|okyanus\|orman` | Renk paleti |
-
-### Kullanım
-```python
-from sylgor import SylGorMotoru
-sg = SylGorMotoru(palet="karanlık")
-html = sg.isle("""
-BASLIK "Merhaba SylGor"
-YAZI "Bu bir SYL görüntüleme örneğidir."
-KUTU 300 80 #0ea5e9
-DUGME "Devam Et"
-""")
-with open("cikti.html", "w", encoding="utf-8") as f:
-    f.write(html)
-```
-
-## English
-SylGor converts `.syl` source code directly to HTML5 pages using Turkish visual commands.
+**[Canli Site / Live Site](https://mustafa-soylu-full-stack-developer.github.io/sylgor/)** — [GitHub](https://github.com/mustafa-soylu-full-stack-developer/sylgor) — [Issues](https://github.com/mustafa-soylu-full-stack-developer/sylgor/issues)
 
 ---
-[![GitHub](https://img.shields.io/badge/GitHub-mustafa-soylu-full-stack-developer-black?logo=github)](https://github.com/mustafa-soylu-full-stack-developer)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mustafa%20SOYLU-0077B5?logo=linkedin)](https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/)
 
-<sub>Mustafa SOYLU tarafından insanlık adına ücretsiz geliştirilmiştir.</sub>
+## Turkce
+
+SylGor, Turkce gorsel komutlarla yazilmis .syl dosyalarini dogrudan HTML5 sayfasina donusturur. 40+ komut destegi: BASLIK, YAZI, KART, TABLO, DUGME, PAYLAS, PWA_YUKLE. Cok dil, nav, bilesenler, genisletilebilir.
+
+### Ozellikler
+
+- 40+ Turkce gorsel komut
+- Cok sayfa (multi-page) destegi
+- Otomatik nav, footer, dil secici
+- KART, OZELLIK, STAT grid bilesenleri
+- PWA, paylasim, dil sistemi dahil
+- register_komut() ile ozel komut ekleme
+
+### Kurulum
+
+```bash
+git clone https://github.com/mustafa-soylu-full-stack-developer/sylgor.git
+cd sylgor
+
+# .syl dosyasindan HTML uret:
+from sylgor_engine import SylGorMotoru
+motor = SylGorMotoru()
+html = motor.isle_string_tam(open("pages/anasayfa.syl").read())
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html)
+
+# Toplu build:
+python sylgor_build.py
+```
+
+---
+
+## English
+
+SylGor converts .syl files written with Turkish visual commands directly to HTML5 pages. 40+ command support: BASLIK, YAZI, KART, TABLO, DUGME, PAYLAS, PWA_YUKLE. Multi-language, nav, components, extensible.
+
+### Features
+
+- 40+ Turkish visual commands
+- Multi-page support
+- Automatic nav, footer, language selector
+- KART, OZELLIK, STAT grid components
+- PWA, sharing, language system included
+- Extensible via register_komut()
+
+---
+
+## SYL Ekosistemi
+
+Bu proje SYL programlama dili ekosistemi ile geliştirilmiştir.
+
+| Modül | Aciklama |
+|-------|----------|
+| [SYL](https://github.com/mustafa-soylu-full-stack-developer/syl) | Iki dilli programlama dili (TR/EN) |
+| [SylSir v2](https://github.com/mustafa-soylu-full-stack-developer/sylsir) | RSA-4096 + AES-256-GCM sifreleme |
+| [SylDamga v2](https://github.com/mustafa-soylu-full-stack-developer/syldamga) | QR kod, steganografi, Orhun |
+| [SylAmbar](https://github.com/mustafa-soylu-full-stack-developer/sylambar) | JSON belge veritabani |
+| [SylOz](https://github.com/mustafa-soylu-full-stack-developer/syloz) | SHA-256/512/BLAKE2b ozet motoru |
+| [SylGor](https://github.com/mustafa-soylu-full-stack-developer/sylgor) | .syl → HTML5 donusturucu |
+
+---
+
+## PWA — Cihazina Yukle / Install on Device
+
+| Platform | Steps |
+|----------|-------|
+| Android | Chrome → menu → Add to Home Screen |
+| iPhone/iPad | Safari → Share → Add to Home Screen |
+| Windows/Mac | Chrome/Edge → address bar icon → Install |
+
+Internetsiz calisir · Reklam yok · Veri toplanmaz · MIT lisansi
+
+---
+
+## Katki / Contributing
+
+- [Oneri Gonder / Suggest an improvement](https://github.com/mustafa-soylu-full-stack-developer/sylgor/issues/new?template=suggestion.md)
+- [Hata Bildir / Report a bug](https://github.com/mustafa-soylu-full-stack-developer/sylgor/issues/new?template=bug_report.md)
+- Pull Request: `main` branch'ine gonderin, CI gecmeli
+
+---
+
+## Iletisim / Contact
+
+[![GitHub](https://img.shields.io/badge/GitHub-mustafa-soylu-full-stack-developer-black.svg?logo=github)](https://github.com/mustafa-soylu-full-stack-developer)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mustafa%20SOYLU-0077B5.svg?logo=linkedin)](https://www.linkedin.com/in/mustafa-soylu-full-stack-developer/)
+[![X](https://img.shields.io/badge/X-mustafasoylu-black.svg?logo=x)](https://x.com/mustafasoylu)
+
+---
+
+<sub>Mustafa SOYLU tarafindan insanlik adina ucretsiz gelistirilmistir. / Developed free of charge by Mustafa SOYLU for the benefit of everyone.</sub>
