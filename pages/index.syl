@@ -1,0 +1,14 @@
+# -*- coding: syl -*-
+# index.syl — SylGor ana sayfasi
+# Bu .syl dosyasi SylGor tarafindan index.html'e donusturulur.
+# Versiyon: 2.65 — Mustafa SOYLU
+
+SITE_ADI SylGor
+REPO_URL https://github.com/mustafa-soylu-full-stack-developer/sylgor
+DILLER tr, en
+
+BASLIK ".syl → HTML5 Donusturucu"
+METIN "SylGor, Turkce gorsel komutlarla yazilmis .syl dosyalarini HTML5 sayfasina donusturur."
+METIN "Bu sayfanin kendisi de bir .syl dosyasindan uretilmistir."
+
+FOOTER
