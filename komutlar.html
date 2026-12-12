@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Komut Referansi — SylGor — SYL Ekosistemi">
+<meta name="theme-color" content="#a855f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Komut Referansi — SylGor</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#0d0714;--bg2:color-mix(in srgb,#0d0714 70%,#1a1a2e);--bg3:color-mix(in srgb,#0d0714 50%,#1a1a2e);
+  --fg:#e2e8f0;--muted:#8b9bb4;--acc:#a855f7;--acc2:#7c3aed;--ok:#22c55e;--err:#ef4444;--border:#1e293b}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;min-height:100vh}
+code,pre{font-family:'Cascadia Code',Consolas,monospace}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;margin-bottom:16px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(1.3rem,3vw,1.9rem);font-weight:700;margin-bottom:12px;color:var(--fg)}
+h3{font-size:1.1rem;font-weight:700;margin-bottom:9px;color:var(--acc)}
+p{color:var(--muted);margin-bottom:14px;line-height:1.8;max-width:760px}
+ul,ol{padding-left:22px;color:var(--muted);line-height:1.9;margin-bottom:14px}
+li{margin-bottom:4px}
+strong{color:var(--fg)}
+em{color:var(--acc);font-style:normal}
+pre{background:var(--bg2);border:1px solid var(--border);border-radius:11px;
+  padding:18px;overflow-x:auto;font-size:.88rem;line-height:1.75;color:#22c55e;margin:14px 0}
+code{background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:.88em}
+table{width:100%;border-collapse:collapse;margin:14px 0}
+th{background:var(--bg3);padding:10px 14px;text-align:left;border-bottom:2px solid var(--border);font-size:.8rem;text-transform:uppercase;color:var(--muted)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+.section{padding:52px 0;border-bottom:1px solid var(--border)}
+.section:last-child{border-bottom:none}
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:62px;max-width:1180px;margin:0 auto;padding:0 24px;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;text-decoration:none;color:var(--fg)}
+.brand:hover{text-decoration:none;color:var(--acc)}
+.brand img{width:32px;height:32px;border-radius:50%;border:2px solid var(--acc);object-fit:contain}
+.navlinks{display:flex;gap:4px;flex-wrap:wrap}
+.navl-a{color:var(--muted);font-size:.88rem;padding:6px 12px;border-radius:8px;transition:all .15s;text-decoration:none;border:1px solid transparent}
+.navl-a:hover{color:var(--acc);background:rgba(255,255,255,.05);text-decoration:none}
+.navl-anavl-active{color:var(--acc);background:rgba(255,255,255,.07);border-color:var(--border)}
+@media(max-width:760px){.navlinks{gap:2px}.navl-a{font-size:.8rem;padding:5px 9px}}
+/* Logo pulse */
+.logo-hero{display:block;width:90px;height:90px;border-radius:50%;border:3px solid var(--acc);
+  box-shadow:0 0 28px rgba(0,212,255,.3);object-fit:contain;margin:0 auto 20px;
+  animation:lp 3s ease-in-out infinite}
+@keyframes lp{0%,100%{box-shadow:0 0 28px rgba(0,212,255,.3)}50%{box-shadow:0 0 56px rgba(0,212,255,.55)}}
+/* Page hero */
+.page-hero{padding:52px 0 36px;text-align:center}
+.page-hero .breadcrumb{font-size:.82rem;color:var(--muted);margin-bottom:16px}
+.page-hero .breadcrumb a{color:var(--acc);text-decoration:none}
+/* Kartlar */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:20px 0}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:color-mix(in srgb,var(--acc) 40%,transparent);transform:translateY(-3px)}
+.card h3{margin-bottom:8px}
+.card p{font-size:.91rem}
+/* Buton */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:11px;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;border:none;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px);text-decoration:none;opacity:.92}
+.btn-p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000}
+.btn-g{background:transparent;color:var(--fg);border:1px solid var(--border)}
+.btn-g:hover{border-color:var(--acc)}
+.btn-row{display:flex;gap:11px;flex-wrap:wrap;margin:20px 0}
+/* İletişim formu */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--fg);padding:10px 14px;border-radius:9px;font-size:.9rem;outline:none;transition:border-color .2s;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:100px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.form-grid{grid-template-columns:1fr}}
+.out{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px;font-family:monospace;font-size:.85rem;min-height:44px;margin-top:12px;white-space:pre-wrap}
+.out-ok{color:var(--ok)}.out-err{color:var(--err)}
+/* Demo kutu */
+.demo-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.demo-head{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.demo-title{font-weight:700;font-size:.93rem}
+.demo-body{padding:22px}
+.d-btn{padding:9px 18px;border-radius:9px;font-weight:600;cursor:pointer;border:none;font-size:.88rem;transition:transform .12s;margin:3px}
+.d-btn:hover{transform:translateY(-1px)}
+.d-btn-p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#000}
+.d-btn-s{background:var(--bg3);border:1px solid var(--border);color:var(--fg)}
+/* Footer */
+footer{border-top:1px solid var(--border);padding:36px 0 28px;background:var(--bg2);margin-top:0}
+.foot-inner{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.foot-links{display:flex;gap:14px;flex-wrap:wrap}
+.foot-links a{color:var(--muted);font-size:.87rem;text-decoration:none}
+.foot-links a:hover{color:var(--acc)}
+.foot-note{font-size:.82rem;color:var(--muted)}
+@media(max-width:620px){.section{padding:36px 0}.page-hero{padding:36px 0 24px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="SylGor Logo" onerror="this.style.display='none'">
+      SylGor
+    </a>
+    <nav class="navlinks">
+      <a href="index.html" class="navl-a">Ana Sayfa</a><a href="demo.html" class="navl-a">Demo</a><a href="komutlar.html" class="navl-anavl-active">Komutlar</a><a href="kurulum.html" class="navl-a">Kurulum</a><a href="hakkimizda.html" class="navl-a">Hakkimizda</a><a href="iletisim.html" class="navl-a">Iletisim</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <div class="container">
+    <img src="logo.png" alt="Logo" class="logo-hero" onerror="this.style.display='none'">
+    <div class="breadcrumb"><a href="index.html">SylGor</a> / Komut Referansi</div>
+    <h1>Komut Referansi</h1>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+    
+<div class="section">
+  <h2>Tam Komut Referansi</h2>
+  <p>SylGor 40'tan fazla Turkce gorsel komutu destekler. Her komut icin sozdizimi ve aciklama:</p>
+  <table>
+    <thead><tr><th>Komut</th><th>Sozdizimi</th><th>Aciklama</th></tr></thead>
+    <tbody>
+      <tr><td><code>SITE_ADI</code></td><td><code>SITE_ADI Baslik</code></td><td>Sayfa ve site adini ayarlar</td></tr>
+      <tr><td><code>TEMA / PALET</code></td><td><code>TEMA syl</code></td><td>Renk temasini degistirir (syl, sir, damga, ambar, oz, afet, hayatta, sos, aydınlık)</td></tr>
+      <tr><td><code>BASLIK</code></td><td><code>BASLIK "metin"</code></td><td>Ana sayfa basligi (h1, gradyan)</td></tr>
+      <tr><td><code>ALT_BASLIK</code></td><td><code>ALT_BASLIK "metin"</code></td><td>Bolum basligi (h2)</td></tr>
+      <tr><td><code>BOLUM</code></td><td><code>BOLUM "metin"</code></td><td>Alt baslik sol cizgi ile (h3)</td></tr>
+      <tr><td><code>METIN</code></td><td><code>METIN "paragraf"</code></td><td>Normal paragraf</td></tr>
+      <tr><td><code>ALINTI</code></td><td><code>ALINTI "metin"</code></td><td>Vurgulu alinti blogu</td></tr>
+      <tr><td><code>UYARI</code></td><td><code>UYARI "mesaj"</code></td><td>Kirmizi uyari kutusu</td></tr>
+      <tr><td><code>BILGI</code></td><td><code>BILGI "mesaj"</code></td><td>Mavi bilgi kutusu</td></tr>
+      <tr><td><code>KOD</code></td><td><code>KOD kod satiri</code></td><td>Kod blogu (monospace)</td></tr>
+      <tr><td><code>LISTE / MADDE</code></td><td><code>LISTE<br>MADDE "item"</code></td><td>Maddeli liste</td></tr>
+      <tr><td><code>TABLO / SATIR</code></td><td><code>TABLO A | B | C<br>SATIR 1 | 2 | 3</code></td><td>Veri tablosu</td></tr>
+      <tr><td><code>KART</code></td><td><code>KART baslik | aciklama | icon</code></td><td>Kart bileseni</td></tr>
+      <tr><td><code>KART_GRID_BASI/SONU</code></td><td><code>KART_GRID_BASI ... KART_GRID_SONU</code></td><td>Kart grid konteyneri</td></tr>
+      <tr><td><code>OZELLIK</code></td><td><code>OZELLIK baslik | aciklama | icon</code></td><td>Ozellik satirı (flex)</td></tr>
+      <tr><td><code>STAT</code></td><td><code>STAT deger | etiket</code></td><td>Istatistik kutusu</td></tr>
+      <tr><td><code>STAT_GRID_BASI/SONU</code></td><td></td><td>Stat grid konteyneri</td></tr>
+      <tr><td><code>DUGME</code></td><td><code>DUGME metin | link | stil</code></td><td>Tıklanabilir buton (primary/secondary/ghost)</td></tr>
+      <tr><td><code>LINK</code></td><td><code>LINK metin | url</code></td><td>Hyperlink</td></tr>
+      <tr><td><code>BADGE</code></td><td><code>BADGE metin | renk</code></td><td>Renkli etiket</td></tr>
+      <tr><td><code>PAYLAS</code></td><td><code>PAYLAS https://url</code></td><td>Paylasim butonlari grid</td></tr>
+      <tr><td><code>PWA_YUKLE</code></td><td><code>PWA_YUKLE Baslik</code></td><td>PWA kurulum bolumu</td></tr>
+      <tr><td><code>CIZGI</code></td><td><code>CIZGI</code></td><td>Yatay cizgi (hr)</td></tr>
+      <tr><td><code>BOSLUK</code></td><td><code>BOSLUK</code></td><td>Bosluk (spacer)</td></tr>
+      <tr><td><code>BOLUM_BASI/SONU</code></td><td><code>BOLUM_BASI id ... BOLUM_SONU</code></td><td>Section sarmalayici</td></tr>
+      <tr><td><code>NAV_ITEM</code></td><td><code>NAV_ITEM metin | link</code></td><td>Navigasyon linki</td></tr>
+      <tr><td><code>DEG</code></td><td><code>DEG ISIM = deger</code></td><td>Degisken tanimla</td></tr>
+      <tr><td><code>FOOTER</code></td><td><code>FOOTER</code></td><td>Footer olustur (otomatik)</td></tr>
+      <tr><td><code>LANG_BASLA/BITIS</code></td><td><code>LANG_BASLA tr ... LANG_BITIS</code></td><td>Dil blogu (tr/en/de/fr/ar/ja)</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="section">
+  <h2>Desteklenen Temalar</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px">
+    <div style="background:#0a0e17;border:2px solid #00d4ff;border-radius:10px;padding:14px;text-align:center"><code style="color:#00d4ff">syl / karanlık</code></div>
+    <div style="background:#020f0e;border:2px solid #14b8a6;border-radius:10px;padding:14px;text-align:center"><code style="color:#14b8a6">sir</code></div>
+    <div style="background:#0d0714;border:2px solid #a855f7;border-radius:10px;padding:14px;text-align:center"><code style="color:#a855f7">damga / gor</code></div>
+    <div style="background:#0d0900;border:2px solid #f59e0b;border-radius:10px;padding:14px;text-align:center"><code style="color:#f59e0b">ambar</code></div>
+    <div style="background:#020c14;border:2px solid #0ea5e9;border-radius:10px;padding:14px;text-align:center"><code style="color:#0ea5e9">oz</code></div>
+    <div style="background:#0a0000;border:2px solid #ef4444;border-radius:10px;padding:14px;text-align:center"><code style="color:#ef4444">afet</code></div>
+    <div style="background:#010a01;border:2px solid #16a34a;border-radius:10px;padding:14px;text-align:center"><code style="color:#16a34a">hayatta</code></div>
+    <div style="background:#0a0000;border:2px solid #dc2626;border-radius:10px;padding:14px;text-align:center"><code style="color:#dc2626">sos</code></div>
+    <div style="background:#f8fafc;border:2px solid #2563eb;border-radius:10px;padding:14px;text-align:center"><code style="color:#2563eb">aydınlık</code></div>
+  </div>
+</div>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-links">
+      <a href="index.html">Ana Sayfa</a> <a href="demo.html">Demo</a> <a href="komutlar.html">Komutlar</a> <a href="kurulum.html">Kurulum</a> <a href="hakkimizda.html">Hakkimizda</a> <a href="iletisim.html">Iletisim</a>
+    </div>
+    <div class="foot-note">Mustafa SOYLU · MIT Lisansi · Reklam yok · Veri toplanmaz</div>
+  </div>
+</footer>
+
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
