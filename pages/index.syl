@@ -1,14 +1,39 @@
-# -*- coding: syl -*-
-# index.syl — SylGor ana sayfasi
-# Bu .syl dosyasi SylGor tarafindan index.html'e donusturulur.
-# Versiyon: 2.65 — Mustafa SOYLU
-
 SITE_ADI SylGor
-REPO_URL https://github.com/mustafa-soylu-full-stack-developer/sylgor
+TEMA gor
+ICON 🎨
 DILLER tr, en
+REPO_URL https://github.com/mustafa-soylu-full-stack-developer/sylgor
 
+NAV_ITEM Ana Sayfa | index.html
+NAV_ITEM Demo | demo.html
+NAV_ITEM Komutlar | komutlar.html
+NAV_ITEM Kurulum | kurulum.html
+NAV_ITEM Hakkimizda | hakkimizda.html
+NAV_ITEM Iletisim | iletisim.html
+
+BOLUM_BASI hero
 BASLIK ".syl → HTML5 Donusturucu"
-METIN "SylGor, Turkce gorsel komutlarla yazilmis .syl dosyalarini HTML5 sayfasina donusturur."
-METIN "Bu sayfanin kendisi de bir .syl dosyasindan uretilmistir."
 
+LANG_BASLA tr
+METIN "SylGor, Turkce gorsel komutlarla yazilmis .syl dosyalarini dogrudan HTML5 sayfasina donusturur. Bu sayfanin kendisi de bir .syl dosyasindan uretilmistir."
+LANG_BITIS
+
+LANG_BASLA en
+METIN "SylGor converts .syl files written with Turkish visual commands directly to HTML5 pages. This page itself was generated from a .syl file."
+LANG_BITIS
+
+STAT_GRID_BASI
+STAT 40+ | Komut
+STAT 9 | Tema
+STAT 6 | Dil
+STAT MIT | Lisans
+STAT_GRID_SONU
+
+DUGME Playground | demo.html | primary
+DUGME Komut Referansi | komutlar.html | secondary
+DUGME GitHub | https://github.com/mustafa-soylu-full-stack-developer/sylgor | ghost
+
+BOLUM_SONU
+
+PAYLAS https://mustafa-soylu-full-stack-developer.github.io/sylgor/
 FOOTER
