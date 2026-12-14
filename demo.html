@@ -252,6 +252,27 @@ document.addEventListener('DOMContentLoaded',function(){
   });
 });
 </script></div></main>
+
+<div class="section" id="syl-playground">
+  <h2>SYL Kodu da Çalıştırabilirsiniz</h2>
+  <p>SylGor HTML render motorunun yanı sıra, SYL dilini de tarayıcıda çalıştırabilirsiniz.</p>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:16px 0">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--bg3);border-bottom:1px solid var(--border)">
+      <span style="font-weight:700;font-size:.93rem">SYL Playground</span>
+      <button onclick="sylgorSylRun()" style="background:linear-gradient(90deg,#22c55e,#16a34a);color:#04140b;border:none;padding:7px 16px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer">▶ Çalıştır</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;min-height:160px">
+      <textarea id="sylgorSrc" spellcheck="false" style="background:var(--bg);border:none;border-right:1px solid var(--border);color:var(--fg);padding:14px;font-family:monospace;font-size:.88rem;line-height:1.65;resize:none;outline:none">FONKSIYON selamla(isim) BASLA
+    YAZDIR("Merhaba " + isim + "!");
+BITIR
+selamla("SylGor");
+selamla("Mustafa SOYLU");
+LET versiyon <- 2655;
+PRINT("SYL v" + versiyon);</textarea>
+      <div id="sylgorOut" style="background:#04070d;padding:14px;font-family:monospace;font-size:.88rem;line-height:1.65;color:#22c55e;white-space:pre-wrap;overflow:auto">Çalıştır butonuna basın...</div>
+    </div>
+  </div>
+</div>
 <footer class="foot">
   <div class="container">
     <div class="foot-row">
@@ -267,6 +288,29 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </footer>
 <script>
+
+function sylgorSylRun(){
+  var src=document.getElementById('sylgorSrc');
+  var out=document.getElementById('sylgorOut');
+  if(!src||!out)return;
+  if(typeof SYL!=='undefined'){
+    var r=SYL.run(src.value);
+    out.style.color=r.ok?'#22c55e':'#ef4444';
+    out.textContent=r.ok?(r.out.length?r.out.join('\n'):'(cikti yok)'):(r.err||'Hata');
+  }else{
+    // Basit fallback
+    var lines=src.value.split('\n'),result=[];
+    var vars={};
+    lines.forEach(function(l){
+      var m=l.match(/^(?:YAZDIR|PRINT)\((.+)\)/);
+      if(m){var v=m[1].trim();if(v.startsWith('"')&&v.endsWith('"'))result.push(v.slice(1,-1));else result.push(String(vars[v]||v));}
+      var m2=l.match(/^(?:TANIMLA|LET)\s+(\w+)\s*<-\s*(.+?);?$/);
+      if(m2){var val=m2[2].trim();vars[m2[1]]=val.startsWith('"')?val.slice(1,-1):parseFloat(val)||val;}
+    });
+    out.style.color='#22c55e';
+    out.textContent=result.join('\n')||'(cikti yok)';
+  }
+}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
