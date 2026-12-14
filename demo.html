@@ -251,28 +251,297 @@ document.addEventListener('DOMContentLoaded',function(){
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();renderSylGor();}
   });
 });
-</script></div></main>
-
-<div class="section" id="syl-playground">
-  <h2>SYL Kodu da Çalıştırabilirsiniz</h2>
-  <p>SylGor HTML render motorunun yanı sıra, SYL dilini de tarayıcıda çalıştırabilirsiniz.</p>
-  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:16px 0">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--bg3);border-bottom:1px solid var(--border)">
-      <span style="font-weight:700;font-size:.93rem">SYL Playground</span>
-      <button onclick="sylgorSylRun()" style="background:linear-gradient(90deg,#22c55e,#16a34a);color:#04140b;border:none;padding:7px 16px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer">▶ Çalıştır</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;min-height:160px">
-      <textarea id="sylgorSrc" spellcheck="false" style="background:var(--bg);border:none;border-right:1px solid var(--border);color:var(--fg);padding:14px;font-family:monospace;font-size:.88rem;line-height:1.65;resize:none;outline:none">FONKSIYON selamla(isim) BASLA
-    YAZDIR("Merhaba " + isim + "!");
+</script>
+<div class="playground">
+  <div class="pg-head">
+    <span class="pg-title">⚡ SYL Motor v2.655 — Gerçek Çalışır</span>
+    <button class="pg-run" id="runBtn" onclick="runPlayground()">▶ Çalıştır (Ctrl+Enter)</button>
+  </div>
+  <div class="pg-body">
+    <div class="pg-code-col">
+      <div class="ex-chips" id="exChips"><button class="ex-chipon" data-ex="1">Fonksiyon</button><button class="ex-chip" data-ex="2">Döngü</button><button class="ex-chip" data-ex="3">Koşul</button><button class="ex-chip" data-ex="4">İki Dilli</button></div>
+      <textarea id="sylsrc" spellcheck="false" aria-label="SYL kaynak kodu">FONKSIYON kare(n) BASLA
+    GERI_DON n * n;
 BITIR
-selamla("SylGor");
-selamla("Mustafa SOYLU");
-LET versiyon <- 2655;
-PRINT("SYL v" + versiyon);</textarea>
-      <div id="sylgorOut" style="background:#04070d;padding:14px;font-family:monospace;font-size:.88rem;line-height:1.65;color:#22c55e;white-space:pre-wrap;overflow:auto">Çalıştır butonuna basın...</div>
+YAZDIR(kare(6));
+YAZDIR(kare(9));
+YAZDIR(kare(20));</textarea>
+    </div>
+    <div class="pg-out-col">
+      <div class="pg-out-label">Çıktı / Output</div>
+      <div id="sylout" aria-live="polite">Çalıştır butonuna basın...</div>
     </div>
   </div>
+  <div class="pg-note">SylGor'un üstünde çalışan SYL Motor v2.655 — .syl dosyanızı yükleyip çalıştırabilirsiniz.</div>
 </div>
+<script>
+
+/* =====================================================
+   SYL Motor v2.655 — Tarayıcı Versiyonu
+   Türkçe/İngilizce iki dilli, gerçek çalışır
+   ===================================================== */
+(function(){
+'use strict';
+var KW={TANIMLA:'let',LET:'let',YAZDIR:'print',PRINT:'print',
+  EGER:'if',IF:'if',DEGILSE:'else',ELSE:'else',
+  DONGU:'for',FOR:'for',ICIN:'in',IN:'in',
+  BASLA:'begin',BEGIN:'begin',BITIR:'end',END:'end',
+  FONKSIYON:'func',FUNC:'func',FUNCTION:'func',
+  GERI_DON:'ret',RETURN:'ret',GERIDON:'ret'};
+
+function lex(src){
+  var t=[],i=0,n=src.length;
+  while(i<n){
+    var c=src[i];
+    if(c===' '||c==='\t'||c==='\n'||c==='\r'){i++;continue;}
+    if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue;}
+    if(c==='<'&&src[i+1]==='-'){t.push({t:'ASSIGN'});i+=2;continue;}
+    if(/[A-Za-z_\u00C0-\u024F]/.test(c)){
+      var j=i;while(j<n&&/[A-Za-z0-9_\u00C0-\u024F]/.test(src[j]))j++;
+      var w=src.slice(i,j);t.push({t:KW[w]||'ident',v:w});i=j;continue;
+    }
+    if(/[0-9]/.test(c)){
+      var j2=i;while(j2<n&&/[0-9.]/.test(src[j2]))j2++;
+      t.push({t:'num',v:parseFloat(src.slice(i,j2))});i=j2;continue;
+    }
+    if(c==='"'){
+      var j3=i+1,s='';
+      while(j3<n&&src[j3]!=='"'){
+        if(src[j3]==='\\')s+=src[j3+1],j3+=2;else s+=src[j3++];
+      }
+      if(j3>=n)throw new SyntaxError('Kapatilmamis string');
+      t.push({t:'str',v:s});i=j3+1;continue;
+    }
+    var two=src.substr(i,2);
+    if(['<=','>=','==','!='].includes(two)){t.push({t:'op',v:two});i+=2;continue;}
+    if('+-*/%<>(){}[],;'.indexOf(c)>=0){t.push({t:'op',v:c});i++;continue;}
+    i++;
+  }
+  t.push({t:'eof'});return t;
+}
+
+function Parser(t){this.t=t;this.p=0;}
+Parser.prototype.peek=function(){return this.t[this.p];};
+Parser.prototype.next=function(){return this.t[this.p++];};
+Parser.prototype.expect=function(tp,v){
+  var tk=this.next();
+  if(tk.t!==tp||(v!==undefined&&tk.v!==v))
+    throw new SyntaxError('Beklenen: '+(v||tp)+', gelen: '+(tk.v||tk.t));
+  return tk;
+};
+Parser.prototype.prog=function(){
+  var s=[];
+  while(this.peek().t!=='eof'){
+    if(this.peek().v===';'||this.peek().t==='semi'){this.next();continue;}
+    s.push(this.stmt());
+  }
+  return s;
+};
+Parser.prototype.block=function(){
+  this.expect('begin');var s=[];
+  while(this.peek().t!=='end'){
+    if(this.peek().t==='eof')throw new SyntaxError('END/BITIR eksik');
+    if(this.peek().v===';'){this.next();continue;}
+    s.push(this.stmt());
+  }
+  this.expect('end');return s;
+};
+Parser.prototype.stmt=function(){
+  var tk=this.peek();
+  if(tk.t==='ident'){
+    var nx=this.t[this.p+1];
+    if(nx&&nx.t==='ASSIGN'){var n=this.next().v;this.next();return{k:'let',n:n,e:this.expr()};}
+  }
+  if(tk.t==='let'){this.next();var n2=this.expect('ident').v;this.expect('ASSIGN');return{k:'let',n:n2,e:this.expr()};}
+  if(tk.t==='print'){this.next();this.expect('op','(');var a=this.expr();this.expect('op',')');return{k:'print',e:a};}
+  if(tk.t==='if'){
+    this.next();var cond=this.expr();var th=this.block();var el=null;
+    if(this.peek().t==='else'){this.next();el=this.block();}
+    return{k:'if',cond:cond,then:th,els:el};
+  }
+  if(tk.t==='for'){
+    this.next();var vn=this.expect('ident').v;this.expect('in');
+    var fn=this.expect('ident').v;
+    if(fn!=='range')throw new SyntaxError('range() gerekli');
+    this.expect('op','(');var a2=this.expr();this.expect('op',',');var b2=this.expr();this.expect('op',')');
+    return{k:'for',v:vn,a:a2,b:b2,body:this.block()};
+  }
+  if(tk.t==='func'){
+    this.next();var fn2=this.expect('ident').v;this.expect('op','(');
+    var ps=[];
+    if(this.peek().t!=='op'||this.peek().v!==')'){
+      ps.push(this.expect('ident').v);
+      while(this.peek().t==='op'&&this.peek().v===','){this.next();ps.push(this.expect('ident').v);}
+    }
+    this.expect('op',')');
+    return{k:'func',n:fn2,ps:ps,body:this.block()};
+  }
+  if(tk.t==='ret'){this.next();return{k:'ret',e:this.expr()};}
+  return{k:'expr',e:this.expr()};
+};
+Parser.prototype.expr=function(){return this.cmp();};
+Parser.prototype.cmp=function(){
+  var l=this.add();var tk=this.peek();
+  if(tk.t==='op'&&['>','<','>=','<=','==','!='].includes(tk.v)){this.next();return{k:'bin',op:tk.v,l:l,r:this.add()};}
+  return l;
+};
+Parser.prototype.add=function(){
+  var l=this.mul();
+  while(this.peek().t==='op'&&['+','-'].includes(this.peek().v)){var op=this.next().v;l={k:'bin',op:op,l:l,r:this.mul()};}
+  return l;
+};
+Parser.prototype.mul=function(){
+  var l=this.un();
+  while(this.peek().t==='op'&&['*','/','%'].includes(this.peek().v)){var op=this.next().v;l={k:'bin',op:op,l:l,r:this.un()};}
+  return l;
+};
+Parser.prototype.un=function(){
+  if(this.peek().t==='op'&&this.peek().v==='-'){this.next();return{k:'neg',e:this.un()};}
+  return this.prim();
+};
+Parser.prototype.prim=function(){
+  var tk=this.next();
+  if(tk.t==='num')return{k:'num',v:tk.v};
+  if(tk.t==='str')return{k:'str',v:tk.v};
+  if(tk.t==='ident'){
+    if(this.peek().t==='op'&&this.peek().v==='('){
+      this.next();var args=[];
+      if(this.peek().t!=='op'||this.peek().v!==')'){
+        args.push(this.expr());
+        while(this.peek().t==='op'&&this.peek().v===','){this.next();args.push(this.expr());}
+      }
+      this.expect('op',')');return{k:'call',n:tk.v,args:args};
+    }
+    return{k:'var',n:tk.v};
+  }
+  if(tk.t==='op'&&tk.v==='('){var e=this.expr();this.expect('op',')');return e;}
+  throw new SyntaxError('Ifade bekleniyor: '+(tk.v||tk.t));
+};
+
+function Env(p){this.v={};this.par=p;}
+Env.prototype.get=function(n){
+  if(n in this.v)return this.v[n];
+  if(this.par)return this.par.get(n);
+  throw new Error('Tanimsiz degisken: "'+n+'"');
+};
+Env.prototype.set=function(n,v){this.v[n]=v;};
+
+function Ret(v){this.v=v;}
+
+function fmt(v){
+  if(typeof v==='number')return Number.isInteger(v)?String(v):String(v);
+  if(Array.isArray(v))return '['+v.map(fmt).join(', ')+']';
+  return String(v);
+}
+
+function ev(node,env,out){
+  switch(node.k){
+    case 'num':return node.v;
+    case 'str':return node.v;
+    case 'var':return env.get(node.n);
+    case 'neg':return -ev(node.e,env,out);
+    case 'bin':{
+      var a=ev(node.l,env,out),b=ev(node.r,env,out);
+      if(node.op==='+')return(typeof a==='string'||typeof b==='string')?String(a)+String(b):a+b;
+      if(node.op==='-')return a-b;if(node.op==='*')return a*b;
+      if(node.op==='/'){if(b===0)throw new Error('Sifira bolme hatasi');return a/b;}
+      if(node.op==='%')return a%b;
+      if(node.op==='>') return a>b?1:0;if(node.op==='<')return a<b?1:0;
+      if(node.op==='>=')return a>=b?1:0;if(node.op==='<=')return a<=b?1:0;
+      if(node.op==='==')return a==b?1:0;if(node.op==='!=')return a!=b?1:0;
+    }
+    case 'let':env.set(node.n,ev(node.e,env,out));return null;
+    case 'print':{var val=ev(node.e,env,out);out.push(fmt(val));return null;}
+    case 'if':
+      if(ev(node.cond,env,out)){for(var i=0;i<node.then.length;i++)ev(node.then[i],env,out);}
+      else if(node.els){for(var j=0;j<node.els.length;j++)ev(node.els[j],env,out);}
+      return null;
+    case 'for':{
+      var from=ev(node.a,env,out),to=ev(node.b,env,out);
+      var cnt=0;
+      for(var x=from;x<to;x++){
+        env.set(node.v,x);
+        for(var ii=0;ii<node.body.length;ii++)ev(node.body[ii],env,out);
+        cnt++;if(cnt>10000)throw new Error('Dongu limiti asiildi (max 10.000)');
+      }
+      return null;
+    }
+    case 'func':env.set(node.n,node);return null;
+    case 'ret':throw new Ret(ev(node.e,env,out));
+    case 'expr':return ev(node.e,env,out);
+    case 'call':{
+      var fn=env.get(node.n);
+      if(!fn||fn.k!=='func')throw new Error('Fonksiyon degil: "'+node.n+'"');
+      var ne=new Env(env);
+      if(node.args.length!==fn.ps.length)
+        throw new Error('Arguman sayisi eslesmiyor: '+fn.n+' beklenen:'+fn.ps.length+' gelen:'+node.args.length);
+      for(var pi=0;pi<node.args.length;pi++)ne.set(fn.ps[pi],ev(node.args[pi],env,out));
+      try{for(var si=0;si<fn.body.length;si++)ev(fn.body[si],ne,out);}
+      catch(r){if(r instanceof Ret)return r.v;throw r;}
+      return null;
+    }
+  }
+  throw new Error('Bilinmeyen dugum: '+node.k);
+}
+
+function runSylCode(src){
+  var out=[];
+  try{
+    var tokens=lex(src);
+    var ast=new Parser(tokens).prog();
+    var env=new Env(null);
+    for(var i=0;i<ast.length;i++)ev(ast[i],env,out);
+    return{ok:true,out:out};
+  }catch(e){
+    return{ok:false,err:(e instanceof SyntaxError?'SOZDIZIMI HATASI — ':'CALISTIRMA HATASI — ')+e.message,out:out};
+  }
+}
+
+window.SYL={run:runSylCode};
+})();
+
+var EXPS={1:"FONKSIYON kare(n) BASLA\n    GERI_DON n * n;\nBITIR\nYAZDIR(kare(6));\nYAZDIR(kare(9));\nYAZDIR(kare(20));",2:"TANIMLA tpl <- 0;\nFOR i IN range(1, 8) BEGIN\n    tpl <- tpl + i;\nEND\nPRINT(\"1-7 toplam: \" + tpl);",3:"TANIMLA surum <- 266;\nEGER surum >= 260 BASLA\n    YAZDIR(\"SylGor motoru guncel: v\" + surum);\nBITIR DEGILSE BASLA\n    YAZDIR(\"Guncelleme gerekli\");\nBITIR",4:"TANIMLA ad <- \"Mustafa\";\nLET soyad <- \"SOYLU\";\nYAZDIR(\"Merhaba \" + ad);\nPRINT(\"Hello \" + soyad);\nFOR i IN range(1, 4) BEGIN\n    YAZDIR(\"Satir: \" + i);\nEND"};
+function runPlayground(){
+  var src=document.getElementById('sylsrc').value;
+  var el=document.getElementById('sylout');
+  var r=SYL.run(src);
+  el.className='';
+  if(r.ok){
+    el.textContent=r.out.length?r.out.join('\n'):'(çıktı yok — YAZDIR veya PRINT kullanın)';
+  }else{
+    el.className='err';
+    el.textContent=(r.out.length?r.out.join('\n')+'\n\n':'')+r.err;
+  }
+}
+document.addEventListener('DOMContentLoaded',function(){
+  var ta=document.getElementById('sylsrc');
+  if(ta)ta.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runPlayground();}
+  });
+  document.querySelectorAll('.ex-chip').forEach(function(c){
+    c.addEventListener('click',function(){
+      document.querySelectorAll('.ex-chip').forEach(function(x){x.classList.remove('on');});
+      c.classList.add('on');
+      var ta=document.getElementById('sylsrc');
+      if(ta)ta.value=EXPS[c.getAttribute('data-ex')];
+      runPlayground();
+    });
+  });
+  runPlayground();
+});
+</script>
+<div class="section">
+  <h2>Sahada Kullanım — SYL CMS</h2>
+  <p>SylGor, SYL CMS'in sayfa render motorudur: <code>pages/*.syl</code> dosyalarını HTML5'e çevirir. Sunucu gerekmez.</p>
+  <div style="background:linear-gradient(135deg,rgba(168,85,247,.1),rgba(236,72,153,.07));border:1px solid rgba(168,85,247,.3);border-radius:14px;padding:24px;margin:16px 0">
+    <h3 style="color:#c084fc;margin-bottom:9px">SYL CMS — Statik Sitede Backend</h3>
+    <p>Admin paneli, roller ve içerik yönetimi — hepsi SYL araçlarıyla, sunucusuz.</p>
+    <div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn btn-cms" href="https://mustafa-soylu-full-stack-developer.github.io/syl-cms/" target="_blank" rel="noopener">CMS Demo</a>
+      <a class="btn btn-g" href="https://mustafa-soylu-full-stack-developer.github.io/syl-cms/platformlar.html" target="_blank" rel="noopener">25+ Platform</a>
+    </div>
+  </div>
+</div></div></main>
 <footer class="foot">
   <div class="container">
     <div class="foot-row">
@@ -288,29 +557,6 @@ PRINT("SYL v" + versiyon);</textarea>
   </div>
 </footer>
 <script>
-
-function sylgorSylRun(){
-  var src=document.getElementById('sylgorSrc');
-  var out=document.getElementById('sylgorOut');
-  if(!src||!out)return;
-  if(typeof SYL!=='undefined'){
-    var r=SYL.run(src.value);
-    out.style.color=r.ok?'#22c55e':'#ef4444';
-    out.textContent=r.ok?(r.out.length?r.out.join('\n'):'(cikti yok)'):(r.err||'Hata');
-  }else{
-    // Basit fallback
-    var lines=src.value.split('\n'),result=[];
-    var vars={};
-    lines.forEach(function(l){
-      var m=l.match(/^(?:YAZDIR|PRINT)\((.+)\)/);
-      if(m){var v=m[1].trim();if(v.startsWith('"')&&v.endsWith('"'))result.push(v.slice(1,-1));else result.push(String(vars[v]||v));}
-      var m2=l.match(/^(?:TANIMLA|LET)\s+(\w+)\s*<-\s*(.+?);?$/);
-      if(m2){var val=m2[2].trim();vars[m2[1]]=val.startsWith('"')?val.slice(1,-1):parseFloat(val)||val;}
-    });
-    out.style.color='#22c55e';
-    out.textContent=result.join('\n')||'(cikti yok)';
-  }
-}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
